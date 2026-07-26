@@ -117,6 +117,15 @@ function RoomPage() {
     });
   }, []);
 
+  const reloadQueue = useCallback(async () => {
+    const { data } = await supabase
+      .from("queue")
+      .select("*")
+      .eq("room_id", roomId)
+      .order("position", { ascending: true });
+    setQueue((data ?? []) as QueueRow[]);
+  }, [roomId]);
+
   /* ---------- access + initial load ---------- */
   const loadRoom = useCallback(async () => {
     if (!user) return;
@@ -200,6 +209,17 @@ function RoomPage() {
         nextIds.forEach((id) => {
           if (id !== user.id && !prevIds.has(id)) {
             pushActivity({ kind: "joined", from: id, at: Date.now() });
+            // If newcomer joined, sync our current player state to them
+            if (playerRef.current) {
+              const t = playerRef.current.getCurrentTime?.() ?? 0;
+              const state = playerRef.current.getPlayerState?.();
+              broadcast({
+                type: state === 1 ? "play" : "pause",
+                t,
+                at: Date.now(),
+                from: user.id,
+              });
+            }
           }
         });
         prevIds.forEach((id) => {
@@ -237,6 +257,16 @@ function RoomPage() {
       const p = payload as ActivityEvent;
       if (p.from === user.id) return;
       pushActivity(p);
+      if (p.kind === "skipped") {
+        suppressRef.current = true;
+        try {
+          (playerRef.current as unknown as { stopVideo?: () => void })?.stopVideo?.();
+        } catch {
+          /* ignore */
+        }
+        reloadQueue();
+        setTimeout(() => (suppressRef.current = false), 800);
+      }
     });
 
     ch.on(
@@ -263,12 +293,7 @@ function RoomPage() {
       "postgres_changes",
       { event: "*", schema: "public", table: "queue", filter: `room_id=eq.${roomId}` },
       async () => {
-        const { data } = await supabase
-          .from("queue")
-          .select("*")
-          .eq("room_id", roomId)
-          .order("position", { ascending: true });
-        setQueue((data ?? []) as QueueRow[]);
+        reloadQueue();
       },
     );
 
@@ -302,7 +327,7 @@ function RoomPage() {
       channelRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roomId, user, access, room?.id]);
+  }, [roomId, user, access, room?.id, reloadQueue]);
 
   /* ---------- YouTube IFrame API ---------- */
   useEffect(() => {
@@ -366,6 +391,14 @@ function RoomPage() {
 
     return () => {
       cancelled = true;
+      if (playerRef.current) {
+        try {
+          playerRef.current.destroy?.();
+        } catch {
+          /* ignore */
+        }
+        playerRef.current = null;
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentVideo?.youtube_video_id]);
@@ -394,7 +427,7 @@ function RoomPage() {
         (p as unknown as { setPlaybackRate?: (r: number) => void }).setPlaybackRate?.(ev.rate);
       }
     } finally {
-      setTimeout(() => (suppressRef.current = false), 500);
+      setTimeout(() => (suppressRef.current = false), 1500);
     }
   }
 
@@ -417,6 +450,11 @@ function RoomPage() {
       return;
     }
     if (!user) return;
+    const isAlreadyQueued = queue.some((q) => q.youtube_video_id === vid);
+    if (isAlreadyQueued) {
+      toast.error("This video is already in the queue");
+      return;
+    }
     const meta = await fetchYouTubeMeta(vid);
     const maxPos = queue.reduce((m, q) => Math.max(m, q.position), 0);
     const { error } = await supabase.from("queue").insert({
@@ -454,12 +492,7 @@ function RoomPage() {
 
     const nextVideo = queue[1];
     await advanceQueue();
-    const { data } = await supabase
-      .from("queue")
-      .select("*")
-      .eq("room_id", roomId)
-      .order("position", { ascending: true });
-    setQueue((data ?? []) as QueueRow[]);
+    await reloadQueue();
 
     // If there's no next video, tear down the player so nothing loops.
     if (!nextVideo && playerRef.current) {
@@ -988,6 +1021,8 @@ function ChatPanel({
   const [pickerOpen, setPickerOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const typingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pickerWrapRef = useRef<HTMLDivElement | null>(null);
+
   const nameById = useMemo(() => {
     const map = new Map<string, string>();
     members.forEach((m) => map.set(m.id, m.display_name));
@@ -997,6 +1032,24 @@ function ChatPanel({
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [timeline.length, otherTyping]);
+
+  useEffect(() => {
+    if (!pickerOpen) return;
+    function onDown(e: MouseEvent) {
+      if (pickerWrapRef.current && !pickerWrapRef.current.contains(e.target as Node)) {
+        setPickerOpen(false);
+      }
+    }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setPickerOpen(false);
+    }
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [pickerOpen]);
 
   return (
     <aside className="card-brutal flex h-[calc(100vh-180px)] min-h-[500px] flex-col overflow-hidden !p-0">
@@ -1072,14 +1125,34 @@ function ChatPanel({
         }}
         className="relative flex items-center gap-2 border-t-[1.5px] border-ink p-3"
       >
-        <button
-          type="button"
-          onClick={() => setPickerOpen((v) => !v)}
-          className="pill-outline flex h-10 w-10 items-center justify-center"
-          title="Emoji"
-        >
-          <Smile className="h-4 w-4" />
-        </button>
+        <div ref={pickerWrapRef} className="relative flex">
+          <button
+            type="button"
+            onClick={() => setPickerOpen((v) => !v)}
+            className="pill-outline flex h-10 w-10 items-center justify-center"
+            title="Emoji"
+          >
+            <Smile className="h-4 w-4" />
+          </button>
+          {pickerOpen && (
+            <div className="absolute bottom-full left-0 z-40 mb-2">
+              <div className="card-brutal !p-0 overflow-hidden">
+                <EmojiPicker
+                  theme={Theme.LIGHT}
+                  emojiStyle={EmojiStyle.NATIVE}
+                  lazyLoadEmojis
+                  skinTonesDisabled
+                  width={320}
+                  height={380}
+                  onEmojiClick={(d) => {
+                    setInput((v) => v + d.emoji);
+                    setPickerOpen(false);
+                  }}
+                />
+              </div>
+            </div>
+          )}
+        </div>
         <input
           value={input}
           onChange={(e) => {
@@ -1097,23 +1170,6 @@ function ChatPanel({
         >
           <Send className="h-4 w-4" />
         </button>
-        {pickerOpen && (
-          <div className="absolute bottom-full left-2 z-40 mb-2">
-            <div className="card-brutal !p-0 overflow-hidden">
-              <EmojiPicker
-                theme={Theme.LIGHT}
-                emojiStyle={EmojiStyle.NATIVE}
-                lazyLoadEmojis
-                width={320}
-                height={380}
-                onEmojiClick={(d) => {
-                  setInput((v) => v + d.emoji);
-                  setPickerOpen(false);
-                }}
-              />
-            </div>
-          </div>
-        )}
       </form>
     </aside>
   );
@@ -1128,6 +1184,12 @@ function ActivityLine({
   nameById: Map<string, string>;
   me: string;
 }) {
+  if (
+    event.from === me &&
+    (event.kind === "play" || event.kind === "pause" || event.kind === "seek")
+  ) {
+    return null;
+  }
   const who = event.from === me ? "you" : (nameById.get(event.from) ?? "they");
   let label = "";
   switch (event.kind) {

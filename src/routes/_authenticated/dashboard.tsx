@@ -271,7 +271,6 @@ function RoomCard({
   const [copied, setCopied] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const tone = index % 3 === 0 ? "bg-lime" : index % 3 === 1 ? "bg-marker" : "bg-card";
 
   function copyPin(e: React.MouseEvent) {
     e.preventDefault();
@@ -310,7 +309,7 @@ function RoomCard({
   return (
     <button
       onClick={onEnter}
-      className={`card-brutal group flex flex-col justify-between p-6 text-left transition hover:-translate-x-1 hover:-translate-y-1 hover:shadow-brutal-lg ${tone}`}
+      className="card-brutal group flex flex-col justify-between bg-card p-6 text-left transition hover:-translate-x-1 hover:-translate-y-1 hover:shadow-brutal-lg"
     >
       <div>
         <div className="flex items-center justify-between">
