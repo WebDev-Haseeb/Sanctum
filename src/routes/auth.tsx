@@ -58,7 +58,10 @@ function AuthPage() {
           <span className="inline-block h-2 w-2 rounded-full bg-lime" />
           Sanctum
         </Link>
-        <Link to="/" className="text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-ink">
+        <Link
+          to="/"
+          className="text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-ink"
+        >
           ← back
         </Link>
       </nav>
@@ -75,8 +78,8 @@ function AuthPage() {
             inside.
           </h1>
           <p className="mt-6 max-w-md text-sm text-muted-foreground md:text-base">
-            Sanctum has no signup form. Your account was handed to you.
-            Use those credentials to open the door.
+            Sanctum has no signup form. Your account was handed to you. Use those credentials to
+            open the door.
           </p>
         </div>
 

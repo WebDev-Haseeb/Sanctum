@@ -10,7 +10,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -20,9 +19,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="font-display text-8xl text-ember flicker">404</h1>
         <h2 className="mt-4 text-xl font-medium">This room doesn't exist</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Try heading back to your dashboard.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">Try heading back to your dashboard.</p>
         <div className="mt-6">
           <Link
             to="/"
@@ -39,17 +36,11 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
-
   return (
     <div className="flex min-h-screen items-center justify-center px-4">
       <div className="max-w-md text-center">
         <h1 className="font-display text-3xl">Something went dark</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Give it a moment and try again.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">Give it a moment and try again.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {

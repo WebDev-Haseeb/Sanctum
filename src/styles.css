@@ -80,7 +80,7 @@
   --accent: var(--marker);
   --accent-foreground: var(--ink);
 
-  --destructive: oklch(0.58 0.20 25);
+  --destructive: oklch(0.58 0.2 25);
   --destructive-foreground: #ffffff;
 
   --border: oklch(0.16 0.02 60 / 0.14);
@@ -97,11 +97,16 @@
   --sidebar-ring: var(--ink);
 }
 
-.dark { color-scheme: light; }
+.dark {
+  color-scheme: light;
+}
 
 @layer base {
-  * { border-color: var(--color-border); }
-  html, body {
+  * {
+    border-color: var(--color-border);
+  }
+  html,
+  body {
     background: var(--background);
     color: var(--foreground);
   }
@@ -112,15 +117,23 @@
     background-image:
       linear-gradient(oklch(0.16 0.02 60 / 0.04) 1px, transparent 1px),
       linear-gradient(90deg, oklch(0.16 0.02 60 / 0.04) 1px, transparent 1px);
-    background-size: 40px 40px, 40px 40px;
+    background-size:
+      40px 40px,
+      40px 40px;
     background-attachment: fixed;
   }
-  h1, h2, h3, .font-display {
+  h1,
+  h2,
+  h3,
+  .font-display {
     font-family: var(--font-display);
     letter-spacing: -0.035em;
     font-weight: 800;
   }
-  ::selection { background: var(--marker); color: var(--ink); }
+  ::selection {
+    background: var(--marker);
+    color: var(--ink);
+  }
 
   /* Interactive affordances everywhere */
   button,
@@ -137,15 +150,30 @@
   }
   button:disabled,
   [role="button"][aria-disabled="true"],
-  .cursor-not-allowed { cursor: not-allowed; }
+  .cursor-not-allowed {
+    cursor: not-allowed;
+  }
 
-  a { transition: color 160ms ease, opacity 160ms ease; }
-  a:hover { opacity: 0.85; }
+  a {
+    transition:
+      color 160ms ease,
+      opacity 160ms ease;
+  }
+  a:hover {
+    opacity: 0.85;
+  }
 
   button:not(:disabled) {
-    transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, color 160ms ease, opacity 160ms ease;
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease,
+      opacity 160ms ease;
   }
-  button:not(:disabled):active { transform: translateY(1px); }
+  button:not(:disabled):active {
+    transform: translateY(1px);
+  }
 }
 
 /* Hard offset shadow — the SubStash signature */
@@ -201,63 +229,119 @@
 }
 
 @keyframes float-up {
-  0% { transform: translateY(0) scale(0.6); opacity: 0; }
-  15% { opacity: 1; transform: translateY(-10px) scale(1); }
-  100% { transform: translateY(-220px) scale(1.4); opacity: 0; }
+  0% {
+    transform: translateY(0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1);
+  }
+  100% {
+    transform: translateY(-220px) scale(1.4);
+    opacity: 0;
+  }
 }
-.reaction-float { animation: float-up 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards; }
+.reaction-float {
+  animation: float-up 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
 
 @keyframes pulse-ring {
-  0% { box-shadow: 0 0 0 0 oklch(0.86 0.19 128 / 0.7); }
-  100% { box-shadow: 0 0 0 14px oklch(0.86 0.19 128 / 0); }
+  0% {
+    box-shadow: 0 0 0 0 oklch(0.86 0.19 128 / 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 14px oklch(0.86 0.19 128 / 0);
+  }
 }
-.pulse-ring { animation: pulse-ring 2s ease-out infinite; }
+.pulse-ring {
+  animation: pulse-ring 2s ease-out infinite;
+}
 
 @keyframes flicker {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.85; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.85;
+  }
 }
-.flicker { animation: flicker 4s ease-in-out infinite; }
+.flicker {
+  animation: flicker 4s ease-in-out infinite;
+}
 
 @keyframes marquee {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
-.marquee-track { animation: marquee 40s linear infinite; }
+.marquee-track {
+  animation: marquee 40s linear infinite;
+}
 
 /* Minimal wavy ticker: single moving line, each item bobs on a sine wave */
-.wavy-ticker { position: relative; overflow: hidden; }
+.wavy-ticker {
+  position: relative;
+  overflow: hidden;
+}
 .ticker-wave-item {
   display: inline-flex;
   align-items: center;
   animation: ticker-bob 3.2s ease-in-out infinite;
 }
-.ticker-wave-item:nth-child(2n) { animation-delay: -0.8s; }
-.ticker-wave-item:nth-child(3n) { animation-delay: -1.6s; }
-.ticker-wave-item:nth-child(4n) { animation-delay: -2.4s; }
+.ticker-wave-item:nth-child(2n) {
+  animation-delay: -0.8s;
+}
+.ticker-wave-item:nth-child(3n) {
+  animation-delay: -1.6s;
+}
+.ticker-wave-item:nth-child(4n) {
+  animation-delay: -2.4s;
+}
 
 @keyframes ticker-bob {
-  0%, 100% { transform: translateY(-3px); }
-  50%      { transform: translateY(3px); }
+  0%,
+  100% {
+    transform: translateY(-3px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
-  .ticker-wave-item { animation: none; }
+  .ticker-wave-item {
+    animation: none;
+  }
 }
 
 @keyframes wiggle {
-  0%, 100% { transform: rotate(-1.5deg); }
-  50% { transform: rotate(1.5deg); }
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(1.5deg);
+  }
 }
-.wiggle { animation: wiggle 5s ease-in-out infinite; }
+.wiggle {
+  animation: wiggle 5s ease-in-out infinite;
+}
 
 /* Custom scrollbar */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--ink) transparent;
 }
-::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
 ::-webkit-scrollbar-track {
   background: var(--paper);
   border-left: 1.5px solid var(--ink);
@@ -267,6 +351,9 @@
   border: 3px solid var(--paper);
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover { background: color-mix(in oklab, var(--ink) 82%, var(--lime)); }
-::-webkit-scrollbar-corner { background: var(--paper); }
-
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--ink) 82%, var(--lime));
+}
+::-webkit-scrollbar-corner {
+  background: var(--paper);
+}

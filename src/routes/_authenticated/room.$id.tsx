@@ -59,7 +59,12 @@ type SyncEvent =
 
 type ReactionEvent = { emoji: string; from: string };
 type TypingEvent = { from: string; typing: boolean };
-type ActivityEvent = { kind: "play" | "pause" | "seek" | "joined" | "left" | "queued" | "skipped"; from: string; at: number; label?: string };
+type ActivityEvent = {
+  kind: "play" | "pause" | "seek" | "joined" | "left" | "queued" | "skipped";
+  from: string;
+  at: number;
+  label?: string;
+};
 
 type ActivityItem = { kind: "activity"; id: string; at: string; event: ActivityEvent };
 type ChatItem = { kind: "message"; id: string; at: string; msg: MessageRow };
@@ -76,7 +81,9 @@ function RoomPage() {
   const [queue, setQueue] = useState<QueueRow[]>([]);
   const [messages, setMessages] = useState<MessageRow[]>([]);
   const [activities, setActivities] = useState<ActivityItem[]>([]);
-  const [presence, setPresence] = useState<Record<string, { online_at: string; voice?: boolean }>>({});
+  const [presence, setPresence] = useState<Record<string, { online_at: string; voice?: boolean }>>(
+    {},
+  );
   const [typing, setTyping] = useState<Record<string, boolean>>({});
   const [floatingReactions, setFloatingReactions] = useState<{ id: string; emoji: string }[]>([]);
 
@@ -92,7 +99,12 @@ function RoomPage() {
   const pushActivity = useCallback((event: ActivityEvent) => {
     setActivities((prev) => {
       const last = prev[prev.length - 1];
-      if (last && last.event.kind === event.kind && last.event.from === event.from && event.at - last.event.at < 1500) {
+      if (
+        last &&
+        last.event.kind === event.kind &&
+        last.event.from === event.from &&
+        event.at - last.event.at < 1500
+      ) {
         return prev;
       }
       const item: ActivityItem = {
@@ -156,7 +168,11 @@ function RoomPage() {
 
     // fetch pin if owner
     if ((r as RoomRow).owner_id === user.id) {
-      const { data: full } = await supabase.from("rooms").select("room_pin").eq("id", roomId).maybeSingle();
+      const { data: full } = await supabase
+        .from("rooms")
+        .select("room_pin")
+        .eq("id", roomId)
+        .maybeSingle();
       if (full) setRoom((prev) => (prev ? { ...prev, room_pin: full.room_pin } : prev));
     }
   }, [roomId, user]);
@@ -174,7 +190,10 @@ function RoomPage() {
     channelRef.current = ch;
 
     ch.on("presence", { event: "sync" }, () => {
-      const state = ch.presenceState() as unknown as Record<string, { online_at: string; voice?: boolean }>;
+      const state = ch.presenceState() as unknown as Record<
+        string,
+        { online_at: string; voice?: boolean }
+      >;
       setPresence((prev) => {
         const prevIds = new Set(Object.keys(prev));
         const nextIds = new Set(Object.keys(state));
@@ -195,7 +214,8 @@ function RoomPage() {
     ch.on("broadcast", { event: "sync" }, ({ payload }) => {
       applyRemoteSync(payload as SyncEvent);
       const ev = payload as SyncEvent;
-      if (ev.from !== user.id && ev.type !== "rate") pushActivity({ kind: ev.type, from: ev.from, at: Date.now() });
+      if (ev.from !== user.id && ev.type !== "rate")
+        pushActivity({ kind: ev.type, from: ev.from, at: Date.now() });
     });
 
     ch.on("broadcast", { event: "reaction" }, ({ payload }) => {
@@ -225,11 +245,15 @@ function RoomPage() {
       (payload) => {
         if (payload.eventType === "INSERT") {
           setMessages((prev) =>
-            prev.some((m) => m.id === (payload.new as MessageRow).id) ? prev : [...prev, payload.new as MessageRow],
+            prev.some((m) => m.id === (payload.new as MessageRow).id)
+              ? prev
+              : [...prev, payload.new as MessageRow],
           );
         } else if (payload.eventType === "UPDATE") {
           setMessages((prev) =>
-            prev.map((m) => (m.id === (payload.new as MessageRow).id ? (payload.new as MessageRow) : m)),
+            prev.map((m) =>
+              m.id === (payload.new as MessageRow).id ? (payload.new as MessageRow) : m,
+            ),
           );
         }
       },
@@ -304,10 +328,14 @@ function RoomPage() {
       if (playerRef.current) {
         try {
           playerRef.current.loadVideoById?.(currentVideo.youtube_video_id);
-        } catch { /* ignore */ }
+        } catch {
+          /* ignore */
+        }
         return;
       }
-      const w = window as unknown as { YT: { Player: new (el: Element, opts: unknown) => YT.Player } };
+      const w = window as unknown as {
+        YT: { Player: new (el: Element, opts: unknown) => YT.Player };
+      };
       playerRef.current = new w.YT.Player(playerContainerRef.current, {
         videoId: currentVideo.youtube_video_id,
         playerVars: { rel: 0, modestbranding: 1, playsinline: 1 },
@@ -420,7 +448,9 @@ function RoomPage() {
     suppressRef.current = true;
     try {
       (playerRef.current as unknown as { stopVideo?: () => void })?.stopVideo?.();
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
 
     const nextVideo = queue[1];
     await advanceQueue();
@@ -433,7 +463,11 @@ function RoomPage() {
 
     // If there's no next video, tear down the player so nothing loops.
     if (!nextVideo && playerRef.current) {
-      try { playerRef.current.destroy?.(); } catch { /* ignore */ }
+      try {
+        playerRef.current.destroy?.();
+      } catch {
+        /* ignore */
+      }
       playerRef.current = null;
       setIsPlaying(false);
     }
@@ -551,7 +585,9 @@ function RoomPage() {
           <div>
             <h1 className="text-2xl leading-none md:text-3xl">{room.room_name}</h1>
             <div className="mt-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-              {room.room_pin ? <span className="font-mono tracking-widest text-ink">PIN {room.room_pin}</span> : null}
+              {room.room_pin ? (
+                <span className="font-mono tracking-widest text-ink">PIN {room.room_pin}</span>
+              ) : null}
               {room.room_pin ? <span>·</span> : null}
               <PresenceBadge otherName={otherMember?.display_name} otherPresent={otherPresent} />
             </div>
@@ -690,9 +726,7 @@ function LockedRoom({ roomName, onJoined }: { roomName?: string; onJoined: () =>
           <KeyRound className="h-3 w-3" /> locked
         </span>
         <h1 className="mt-4 text-3xl">{roomName ?? "This room"}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Enter the 6-digit PIN to step inside.
-        </p>
+        <p className="mt-2 text-sm text-muted-foreground">Enter the 6-digit PIN to step inside.</p>
         <form onSubmit={tryEnter} className="mt-6 space-y-4">
           <input
             required
@@ -712,7 +746,10 @@ function LockedRoom({ roomName, onJoined }: { roomName?: string; onJoined: () =>
             Step inside
           </button>
         </form>
-        <Link to="/dashboard" className="mt-4 inline-block text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-ink">
+        <Link
+          to="/dashboard"
+          className="mt-4 inline-block text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-ink"
+        >
           ← back
         </Link>
       </div>
@@ -723,8 +760,14 @@ function LockedRoom({ roomName, onJoined }: { roomName?: string; onJoined: () =>
 function PresenceBadge({ otherName, otherPresent }: { otherName?: string; otherPresent: boolean }) {
   return (
     <span className="flex items-center gap-1.5">
-      <span className={`inline-block h-1.5 w-1.5 rounded-full ${otherPresent ? "bg-lime" : "bg-muted-foreground/50"}`} />
-      {otherName ? (otherPresent ? `${otherName} is here` : `${otherName} · away`) : "waiting for someone"}
+      <span
+        className={`inline-block h-1.5 w-1.5 rounded-full ${otherPresent ? "bg-lime" : "bg-muted-foreground/50"}`}
+      />
+      {otherName
+        ? otherPresent
+          ? `${otherName} is here`
+          : `${otherName} · away`
+        : "waiting for someone"}
     </span>
   );
 }
@@ -894,7 +937,11 @@ function QueuePanel({
                   {i + 1}
                 </span>
                 {q.thumbnail ? (
-                  <img src={q.thumbnail} alt="" className="h-12 w-20 flex-shrink-0 rounded-lg border-[1.5px] border-ink object-cover" />
+                  <img
+                    src={q.thumbnail}
+                    alt=""
+                    className="h-12 w-20 flex-shrink-0 rounded-lg border-[1.5px] border-ink object-cover"
+                  />
                 ) : (
                   <div className="h-12 w-20 flex-shrink-0 rounded-lg border-[1.5px] border-ink bg-muted" />
                 )}
@@ -972,7 +1019,8 @@ function ChatPanel({
             const m = item.msg;
             const mine = m.sender_id === me;
             const readArr = Array.isArray(m.read_by) ? (m.read_by as string[]) : [];
-            const seenByOther = mine && members.some((mem) => mem.id !== me && readArr.includes(mem.id));
+            const seenByOther =
+              mine && members.some((mem) => mem.id !== me && readArr.includes(mem.id));
             return (
               <div key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
                 {!mine && (
@@ -989,7 +1037,11 @@ function ChatPanel({
                 </div>
                 {mine && (
                   <span className="mt-0.5 flex items-center gap-1 px-1 text-[10px] text-muted-foreground">
-                    {seenByOther ? <CheckCheck className="h-3 w-3 text-ink" /> : <Check className="h-3 w-3" />}
+                    {seenByOther ? (
+                      <CheckCheck className="h-3 w-3 text-ink" />
+                    ) : (
+                      <Check className="h-3 w-3" />
+                    )}
                     {seenByOther ? "seen" : "sent"}
                   </span>
                 )}
@@ -1076,16 +1128,30 @@ function ActivityLine({
   nameById: Map<string, string>;
   me: string;
 }) {
-  const who = event.from === me ? "you" : nameById.get(event.from) ?? "they";
+  const who = event.from === me ? "you" : (nameById.get(event.from) ?? "they");
   let label = "";
   switch (event.kind) {
-    case "play": label = `${who} pressed play`; break;
-    case "pause": label = `${who} paused`; break;
-    case "seek": label = `${who} scrubbed`; break;
-    case "joined": label = `${who} slipped in`; break;
-    case "left": label = `${who} stepped out`; break;
-    case "queued": label = `${who} queued "${event.label ?? "a video"}"`; break;
-    case "skipped": label = `${who} skipped "${event.label ?? "the video"}"`; break;
+    case "play":
+      label = `${who} pressed play`;
+      break;
+    case "pause":
+      label = `${who} paused`;
+      break;
+    case "seek":
+      label = `${who} scrubbed`;
+      break;
+    case "joined":
+      label = `${who} slipped in`;
+      break;
+    case "left":
+      label = `${who} stepped out`;
+      break;
+    case "queued":
+      label = `${who} queued "${event.label ?? "a video"}"`;
+      break;
+    case "skipped":
+      label = `${who} skipped "${event.label ?? "the video"}"`;
+      break;
   }
   return (
     <div className="my-2 flex items-center gap-2" aria-hidden="false">
@@ -1161,7 +1227,9 @@ function useVoiceCall({
     pc.ontrack = (e) => {
       if (remoteAudioRef.current) {
         remoteAudioRef.current.srcObject = e.streams[0];
-        remoteAudioRef.current.play().catch(() => { /* autoplay policy */ });
+        remoteAudioRef.current.play().catch(() => {
+          /* autoplay policy */
+        });
       }
     };
     pc.onconnectionstatechange = () => {
@@ -1352,6 +1420,7 @@ function VoiceControls({ voice, otherPresent }: { voice: VoiceState; otherPresen
 }
 
 /* Minimal YT typing */
+/* eslint-disable-next-line @typescript-eslint/no-namespace */
 declare namespace YT {
   interface Player {
     playVideo?: () => void;

@@ -28,7 +28,10 @@ function PrivacyPage() {
           <span className="inline-block h-2 w-2 rounded-full bg-lime" />
           Sanctum
         </Link>
-        <Link to="/" className="text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-ink">
+        <Link
+          to="/"
+          className="text-xs font-semibold uppercase tracking-widest text-muted-foreground hover:text-ink"
+        >
           ← home
         </Link>
       </nav>
@@ -42,16 +45,21 @@ function PrivacyPage() {
         </h1>
         <div className="card-brutal mt-10 space-y-6 p-6 text-sm leading-6 text-muted-foreground md:p-8">
           <p>
-            Sanctum is a private system for invited users. We only keep what the room needs to work: your account identity, rooms, membership, queue items, messages, and realtime interaction state.
+            Sanctum is a private system for invited users. We only keep what the room needs to work:
+            your account identity, rooms, membership, queue items, messages, and realtime
+            interaction state.
           </p>
           <p>
-            Room content is protected by sign-in and room membership rules. A room is intended for exactly two people, and its data is not public.
+            Room content is protected by sign-in and room membership rules. A room is intended for
+            exactly two people, and its data is not public.
           </p>
           <p>
-            We do not run public profiles, social discovery, follower feeds, or advertising surfaces inside Sanctum.
+            We do not run public profiles, social discovery, follower feeds, or advertising surfaces
+            inside Sanctum.
           </p>
           <p>
-            If access needs to change, the private project administrator can remove a member or account directly.
+            If access needs to change, the private project administrator can remove a member or
+            account directly.
           </p>
         </div>
       </section>

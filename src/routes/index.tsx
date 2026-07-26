@@ -1,16 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useSession } from "@/hooks/useSession";
-import {
-  ArrowUpRight,
-  Play,
-  MessageSquare,
-  Heart,
-  Sparkles,
-  Lock,
-  Users,
-  Zap,
-} from "lucide-react";
+import { ArrowUpRight, Play, MessageSquare, Heart, Sparkles, Lock, Users, Zap } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: Landing,
@@ -25,8 +16,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Sanctum, the small internet for two" },
       {
         property: "og:description",
-        content:
-          "A private room for two. Watch, talk, react, together across any distance.",
+        content: "A private room for two. Watch, talk, react, together across any distance.",
       },
 
       { property: "og:type", content: "website" },
@@ -79,21 +69,22 @@ function Landing() {
       <div className="wavy-ticker border-y-[1.5px] border-ink bg-ink text-paper">
         <div className="flex overflow-hidden py-4">
           <div className="marquee-track flex shrink-0 items-center gap-14 whitespace-nowrap pl-14 text-xs font-semibold uppercase tracking-[0.28em]">
-            {Array.from({ length: 3 }).flatMap((_, i) => [
-              { k: `${i}-1`, t: "invitation only" },
-              { k: `${i}-2`, t: "two seats" },
-              { k: `${i}-3`, t: "youtube in sync" },
-              { k: `${i}-4`, t: "no algorithm" },
-            ]).map((x) => (
-              <span key={x.k} className="ticker-wave-item gap-14">
-                <span>{x.t}</span>
-                <span className="text-lime">◆</span>
-              </span>
-            ))}
+            {Array.from({ length: 3 })
+              .flatMap((_, i) => [
+                { k: `${i}-1`, t: "invitation only" },
+                { k: `${i}-2`, t: "two seats" },
+                { k: `${i}-3`, t: "youtube in sync" },
+                { k: `${i}-4`, t: "no algorithm" },
+              ])
+              .map((x) => (
+                <span key={x.k} className="ticker-wave-item gap-14">
+                  <span>{x.t}</span>
+                  <span className="text-lime">◆</span>
+                </span>
+              ))}
           </div>
         </div>
       </div>
-
 
       {/* Hero */}
       <section className="mx-auto max-w-7xl px-5 pt-16 pb-24 md:px-10 md:pt-24">
@@ -114,11 +105,9 @@ function Landing() {
         </h1>
 
         <p className="mt-8 max-w-xl text-base text-muted-foreground md:text-lg">
-          Sanctum is a private room built for exactly two people. Watch YouTube
-          together in sync, chat live, and throw reactions across the miles.
-          No feeds, no followers, no third wheel.
+          Sanctum is a private room built for exactly two people. Watch YouTube together in sync,
+          chat live, and throw reactions across the miles. No feeds, no followers, no third wheel.
         </p>
-
 
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <Link
@@ -146,12 +135,8 @@ function Landing() {
             { n: "6", l: "digit pin, the whole lock" },
             { n: "0ms", l: "drift, youtube in sync" },
             { n: "24/7", l: "the candle stays lit" },
-
           ].map((s) => (
-            <div
-              key={s.l}
-              className="card-brutal px-5 py-6"
-            >
+            <div key={s.l} className="card-brutal px-5 py-6">
               <div className="text-4xl font-black tracking-tight md:text-5xl">{s.n}</div>
               <div className="mt-2 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground">
                 {s.l}
@@ -187,17 +172,25 @@ function Landing() {
                   <div className="text-xs text-muted-foreground">Queue · 3 up next</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button className="pill-outline h-9 w-9 grid place-items-center"><Play className="h-4 w-4" /></button>
+                  <button className="pill-outline h-9 w-9 grid place-items-center">
+                    <Play className="h-4 w-4" />
+                  </button>
                   <button className="pill-ink h-9 px-4 text-xs font-bold">SYNC</button>
                 </div>
               </div>
             </div>
             <div className="flex flex-col bg-card">
               <div className="border-b-[1.5px] border-ink px-5 py-4">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">room · two seats</div>
+                <div className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  room · two seats
+                </div>
                 <div className="mt-1 flex items-center gap-2">
-                  <div className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-ink bg-lime text-xs font-bold">A</div>
-                  <div className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-ink bg-marker text-xs font-bold">M</div>
+                  <div className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-ink bg-lime text-xs font-bold">
+                    A
+                  </div>
+                  <div className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-ink bg-marker text-xs font-bold">
+                    M
+                  </div>
                   <div className="ml-auto flex items-center gap-1 text-xs font-semibold">
                     <span className="pulse-ring inline-block h-2 w-2 rounded-full bg-lime" />
                     both here
@@ -205,10 +198,18 @@ function Landing() {
                 </div>
               </div>
               <div className="flex-1 space-y-3 px-5 py-4">
-                <ChatBubble side="left" tone="marker">saved this one for us</ChatBubble>
-                <ChatBubble side="right" tone="lime">pressing play in 3…</ChatBubble>
-                <ChatBubble side="left" tone="marker">🕯️</ChatBubble>
-                <ChatBubble side="right" tone="lime">okay we're synced</ChatBubble>
+                <ChatBubble side="left" tone="marker">
+                  saved this one for us
+                </ChatBubble>
+                <ChatBubble side="right" tone="lime">
+                  pressing play in 3…
+                </ChatBubble>
+                <ChatBubble side="left" tone="marker">
+                  🕯️
+                </ChatBubble>
+                <ChatBubble side="right" tone="lime">
+                  okay we're synced
+                </ChatBubble>
                 <div className="text-[11px] italic text-muted-foreground">M is typing…</div>
               </div>
               <div className="flex items-center gap-2 border-t-[1.5px] border-ink px-4 py-3">
@@ -217,7 +218,9 @@ function Landing() {
                   placeholder="say something small"
                   readOnly
                 />
-                <button className="pill-ink grid h-9 w-9 place-items-center"><Heart className="h-4 w-4 fill-lime text-lime" /></button>
+                <button className="pill-ink grid h-9 w-9 place-items-center">
+                  <Heart className="h-4 w-4 fill-lime text-lime" />
+                </button>
               </div>
             </div>
           </div>
@@ -241,14 +244,30 @@ function Landing() {
 
         <div className="grid gap-5 md:grid-cols-3">
           {[
-            { icon: Lock, n: "01", t: "Sign in", d: "No public signup. Use the credentials that came with your invitation." },
-            { icon: Users, n: "02", t: "Open a room", d: "Name it. Get a 6-digit PIN. Send it to exactly one person." },
-            { icon: Zap, n: "03", t: "Press play", d: "Drop a YouTube link. It plays in lockstep, pause, seek, next, together." },
+            {
+              icon: Lock,
+              n: "01",
+              t: "Sign in",
+              d: "No public signup. Use the credentials that came with your invitation.",
+            },
+            {
+              icon: Users,
+              n: "02",
+              t: "Open a room",
+              d: "Name it. Get a 6-digit PIN. Send it to exactly one person.",
+            },
+            {
+              icon: Zap,
+              n: "03",
+              t: "Press play",
+              d: "Drop a YouTube link. It plays in lockstep, pause, seek, next, together.",
+            },
           ].map((s) => (
-
             <div key={s.n} className="card-brutal p-6">
               <div className="flex items-center justify-between">
-                <div className="pill-ink px-3 py-1 text-[11px] font-bold tracking-widest">{s.n}</div>
+                <div className="pill-ink px-3 py-1 text-[11px] font-bold tracking-widest">
+                  {s.n}
+                </div>
                 <s.icon className="h-5 w-5" />
               </div>
               <h3 className="mt-6 text-2xl">{s.t}</h3>
@@ -289,7 +308,6 @@ function Landing() {
             title="Voice channel, coming next."
             body="WebRTC voice, always on, low latency. Video, group rooms, and the rest of the noisy internet stay firmly out."
           />
-
         </div>
       </section>
 
@@ -307,11 +325,10 @@ function Landing() {
                 <span className="marker text-ink">Yours doesn't have to.</span>
               </h2>
               <p className="mt-6 max-w-xl text-sm text-paper/70 md:text-base">
-                Two seats. One 6-digit key. Everything else stays out: no algorithm, no
-                followers, no "explore" tab pretending to know you. Just a small,
-                lit room for the person on the other end of the line.
+                Two seats. One 6-digit key. Everything else stays out: no algorithm, no followers,
+                no "explore" tab pretending to know you. Just a small, lit room for the person on
+                the other end of the line.
               </p>
-
             </div>
             <div className="flex flex-col gap-3">
               <Link
@@ -324,7 +341,6 @@ function Landing() {
               <span className="text-center text-[11px] text-paper/60">
                 invitation only, no signup form
               </span>
-
             </div>
           </div>
         </div>
@@ -334,7 +350,9 @@ function Landing() {
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-muted-foreground md:flex-row md:px-10">
           <div>© Sanctum. A small, quiet corner of the internet.</div>
           <div className="flex items-center gap-4">
-            <Link to="/privacy" className="hover:text-ink">Privacy</Link>
+            <Link to="/privacy" className="hover:text-ink">
+              Privacy
+            </Link>
           </div>
         </div>
       </footer>

@@ -1,6 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
-import { Plus, KeyRound, LogOut, Users, Copy, ArrowUpRight, DoorOpen, Trash2, Lock } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Plus,
+  KeyRound,
+  LogOut,
+  Users,
+  Copy,
+  ArrowUpRight,
+  DoorOpen,
+  Trash2,
+  Lock,
+} from "lucide-react";
 
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -32,11 +42,14 @@ function Dashboard() {
   const [joinTarget, setJoinTarget] = useState<{ roomName?: string } | null>(null);
   const navigate = useNavigate();
 
-  async function loadRooms() {
+  const loadRooms = useCallback(async () => {
     if (!user) return;
     setLoading(true);
     const [{ data: dir, error: dErr }, { data: mems }, { data: owned }] = await Promise.all([
-      supabase.from("rooms_directory").select("id, room_name, owner_id, created_at, member_count").order("created_at", { ascending: false }),
+      supabase
+        .from("rooms_directory")
+        .select("id, room_name, owner_id, created_at, member_count")
+        .order("created_at", { ascending: false }),
       supabase.from("room_members").select("room_id").eq("user_id", user.id),
       supabase.from("rooms").select("id, room_pin"),
     ]);
@@ -47,11 +60,11 @@ function Dashboard() {
     (owned ?? []).forEach((r) => (pinMap[r.id] = r.room_pin));
     setMyPins(pinMap);
     setLoading(false);
-  }
+  }, [user]);
 
   useEffect(() => {
     loadRooms();
-  }, [user?.id]);
+  }, [loadRooms]);
 
   async function handleSignOut() {
     await supabase.auth.signOut();
@@ -59,7 +72,10 @@ function Dashboard() {
   }
 
   const mine = useMemo(() => rooms.filter((r) => myMemberships.has(r.id)), [rooms, myMemberships]);
-  const others = useMemo(() => rooms.filter((r) => !myMemberships.has(r.id)), [rooms, myMemberships]);
+  const others = useMemo(
+    () => rooms.filter((r) => !myMemberships.has(r.id)),
+    [rooms, myMemberships],
+  );
 
   return (
     <main className="min-h-screen">
@@ -156,7 +172,9 @@ function Dashboard() {
         />
       </section>
 
-      {showCreate && <CreateRoomDialog onClose={() => setShowCreate(false)} onCreated={loadRooms} />}
+      {showCreate && (
+        <CreateRoomDialog onClose={() => setShowCreate(false)} onCreated={loadRooms} />
+      )}
       {joinTarget && (
         <JoinRoomDialog
           hintName={joinTarget.roomName}
@@ -299,7 +317,11 @@ function RoomCard({
           <span className="pill-ink px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
             {isOwner ? "yours" : locked ? "locked" : "shared"}
           </span>
-          {locked ? <Lock className="h-4 w-4 opacity-70" /> : <ArrowUpRight className="h-5 w-5 transition group-hover:rotate-12" />}
+          {locked ? (
+            <Lock className="h-4 w-4 opacity-70" />
+          ) : (
+            <ArrowUpRight className="h-5 w-5 transition group-hover:rotate-12" />
+          )}
         </div>
         <h3 className="mt-6 text-2xl leading-tight md:text-3xl">{room.room_name}</h3>
         <div className="mt-2 text-[10px] font-bold uppercase tracking-widest text-ink/60">
@@ -346,7 +368,6 @@ function RoomCard({
     </button>
   );
 }
-
 
 function CreateRoomDialog({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
   const { user } = useSession();
@@ -446,7 +467,11 @@ function JoinRoomDialog({
   }
 
   return (
-    <Modal onClose={onClose} title={hintName ? `Enter "${hintName}"` : "Enter a room"} accent="marker">
+    <Modal
+      onClose={onClose}
+      title={hintName ? `Enter "${hintName}"` : "Enter a room"}
+      accent="marker"
+    >
       <form onSubmit={submit} className="space-y-4">
         <label className="block">
           <span className="mb-1.5 block text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
@@ -498,13 +523,12 @@ function Modal({
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 px-4 backdrop-blur-sm"
       onClick={onClose}
     >
-      <div
-        className="card-brutal w-full max-w-md p-8"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="card-brutal w-full max-w-md p-8" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
           <h2 className="text-3xl">{title}</h2>
-          <span className={`pill-ink px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${accent === "lime" ? "!bg-lime !text-ink" : "!bg-marker !text-ink"}`}>
+          <span
+            className={`pill-ink px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${accent === "lime" ? "!bg-lime !text-ink" : "!bg-marker !text-ink"}`}
+          >
             {accent === "lime" ? "create" : "join"}
           </span>
         </div>
